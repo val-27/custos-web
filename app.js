@@ -3698,7 +3698,7 @@ function initLatestStudy() {
       const expectedChecks = efficacy.eligiblePairs * efficacy.trialsPerCell * efficacy.cells.length;
       const gate = study.safeGate.find((item) => item.rate === 1000);
       const completed = new Date(study.completedUtc).toLocaleDateString(undefined, {
-        year: "long", month: "long", day: "numeric", timeZone: "UTC"
+        year: "numeric", month: "long", day: "numeric", timeZone: "UTC"
       });
 
       setText("latest-study-id", `STUDY · ${study.studyId}`);
