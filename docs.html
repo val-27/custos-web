@@ -70,18 +70,38 @@
   </header>
 
   <main class="container">
-    <section class="tbd-section">
-      <div class="tbd-card reveal">
-        <div class="eyebrow mono">
-          <span class="pulse-dot" aria-hidden="true"></span>
-          Documentation
+    <section class="section">
+      <div class="section-header reveal">
+        <span class="section-tag mono">Study method</span>
+        <h1 class="section-title">How we tested Custos</h1>
+        <p class="section-desc">The study checked whether Custos rejects selected unsafe Triton requests while allowing matching safe requests. It also measured latency, load, and service resources.</p>
+      </div>
+      <div class="evaluation-guide reveal">
+        <div class="evaluation-guide-content">
+          <p class="evaluation-guide-intro"><strong>Study setup:</strong> ResNet-50 on NVIDIA Triton 24.08, running on one Runpod RTX 4090 Pod. Measurements used same-Pod loopback; they are not client-to-server network latency estimates.</p>
+          <h2>Three request paths</h2>
+          <div class="table-wrap"><table><thead><tr><th>Path</th><th>Route</th><th>Purpose</th></tr></thead><tbody>
+            <tr><td>A</td><td>Client → Triton</td><td>Direct server baseline</td></tr>
+            <tr><td>B</td><td>Client → Envoy → Triton</td><td>Proxy baseline</td></tr>
+            <tr><td>C</td><td>Client → Envoy → Custos → Triton</td><td>Admission check</td></tr>
+          </tbody></table></div>
+          <h2>Strict efficacy scoring</h2>
+          <ul class="limit-list">
+            <li>An attack needed a matching safe request that differed only in the feature under test.</li>
+            <li>The attack had to reach Triton through paths A and B, then be rejected by Custos on path C.</li>
+            <li>The safe match had to succeed through all three paths.</li>
+            <li>Each eligible pair ran five times in each of three cells: no load, 100 requests/s, and 150 requests/s.</li>
+            <li>Only two pairs qualified. Other attack cases are reported as diagnostic or functional observations.</li>
+          </ul>
+          <h2>Load checks and stop rule</h2>
+          <ul class="limit-list">
+            <li>Safe-only traffic ran at 200, 500, and 1,000 requests/s.</li>
+            <li>Attack mixes used 6%, 25%, 50%, and 100% attack traffic at 200 and 500 requests/s.</li>
+            <li>Escalation stopped at 1,000 requests/s because the safe-load success gate failed for Envoy + Custos.</li>
+            <li>Attack mixes at 1,000 requests/s and the 2,000 requests/s burst were not run.</li>
+          </ul>
+          <p class="evaluation-method-note">The study summary and full trial data are available from the <a href="index.html#telemetry">results page</a>.</p>
         </div>
-        <h1>Technical Documentation</h1>
-        <div class="tbd-status mono">TBD</div>
-        <p class="tbd-desc">
-          Architecture guides, Envoy <code>ext_proc</code> configuration references, and deployment runbooks will be published on this page.
-        </p>
-        <a href="index.html" class="tbd-back-link mono">&larr; Back to Portal</a>
       </div>
     </section>
   </main>

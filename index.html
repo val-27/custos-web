@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Custos — Zero-Copy L7 Admission Control for AI Inference Traffic</title>
-  <meta name="description" content="Custos is a Rust #![no_std] wire scanner that enforces single-pass Protobuf TLV invariants with zero heap allocations, protecting GPU/CPU inference runtimes from adversarial KServe v2 payloads." />
+  <title>Custos — ResNet-50 Runpod Study Results</title>
+  <meta name="description" content="Current Project Custos results from a Triton ResNet-50 study on Runpod, including matched-pair efficacy, latency, load, and study limitations." />
   <meta name="color-scheme" content="dark light" />
   <meta property="og:title" content="Custos — Zero-Copy L7 Admission Control for AI Inference Traffic" />
-  <meta property="og:description" content="Single-pass Protobuf TLV invariant enforcement with zero heap allocations, in front of Triton Inference Server." />
+  <meta property="og:description" content="Study results for Custos with Triton and ResNet-50 on Runpod: efficacy, latency, load, and limitations." />
   <meta property="og:type" content="website" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2311111b'/%3E%3Ctext x='16' y='23' font-family='monospace' font-size='20' font-weight='700' fill='%23cba6f7' text-anchor='middle'%3EC%3C/text%3E%3C/svg%3E" />
   <link rel="stylesheet" href="styles.css" />
@@ -48,10 +48,10 @@
         <span class="brand-caret mono" aria-hidden="true">_</span>
       </a>
       <ul class="nav-links">
+        <li><a href="#telemetry">Study Results</a></li>
         <li><a href="#threat-taxonomy">Threat Taxonomy</a></li>
         <li><a href="#wire-inspector">Wire Inspector</a></li>
         <li><a href="#topologies">Topologies</a></li>
-        <li><a href="#telemetry">Performance</a></li>
         <li class="nav-divider" aria-hidden="true"></li>
         <li class="nav-external-group">
           <a href="paper.html" class="nav-pill">Paper</a>
@@ -84,30 +84,105 @@
 
       <div class="eyebrow mono reveal">
         <span class="pulse-dot" aria-hidden="true"></span>
-        Rust #![no_std] • Envoy ext_proc • KServe v2 gRPC
+        Latest Runpod study • Triton • ResNet-50
       </div>
-      <h1 class="reveal">High-Performance, Zero-Copy Layer 7 Admission Control for AI Inference Traffic</h1>
+      <h1 class="reveal">What did Custos prove under real Triton load?</h1>
       <p class="hero-lead reveal">
-        <strong>Custos</strong> stops malicious gRPC requests before they reach AI inference backends. After Envoy reassembles the HTTP/2 request body (capped at 16 MiB per stream), Custos scans the binary Protobuf wire bytes in place over a shared Unix Domain Socket—rejecting structural and tensor-metadata exploits before the inference server deserializes the message or allocates buffers.
+        <strong>Custos</strong> checks inference requests before they reach Triton. In the latest Runpod study, we measured matched attack and safe requests, request latency, load, and server resources. The results below show what these tests support and where the evidence stops.
       </p>
 
       <div class="stat-strip">
-        <div class="stat-card reveal">
-          <div class="stat-value mono">0 B</div>
-          <div class="stat-label">Extra memory used by scanner</div>
+        <div class="stat-card reveal"><div class="stat-value mono" id="hero-checks">—</div><div class="stat-label">Matched attack checks passed</div></div>
+        <div class="stat-card reveal"><div class="stat-value mono" id="hero-pairs">—</div><div class="stat-label">Eligible matched pairs</div></div>
+        <div class="stat-card reveal"><div class="stat-value mono" id="hero-gate-rps">—</div><div class="stat-label">Successful RPS at the 1,000 RPS gate</div></div>
+        <div class="stat-card reveal"><div class="stat-value mono" id="hero-false-positives">—</div><div class="stat-label">False positives in scored checks</div></div>
+      </div>
+    </section>
+
+    <!-- Latest Runpod study, presented in the existing Custos visual system -->
+    <section id="telemetry" class="section">
+      <div class="section-header reveal">
+        <span class="section-tag mono">Latest study report · 2026</span>
+        <h2 class="section-title">What Custos proved under real Triton load</h2>
+        <p class="section-desc">Results from the latest ResNet-50 study, with efficacy, safe-request load, attack coverage, resource use, and the limits of the evidence.</p>
+      </div>
+
+      <div class="evaluation-guide reveal" id="latest-study">
+        <div class="evaluation-guide-content">
+          <p class="section-tag mono" id="latest-study-id">Loading study…</p>
+          <h3 id="latest-study-title">Loading latest study</h3>
+          <p class="evaluation-guide-intro" id="latest-study-status" aria-live="polite">Loading the study setup and results.</p>
+          <p class="evaluation-method-note" id="latest-study-scope"></p>
         </div>
-        <div class="stat-card reveal">
-          <div class="stat-value mono">Skipped</div>
-          <div class="stat-label">Large input data</div>
+      </div>
+
+      <div class="section-header reveal" style="margin-top: 2rem;">
+        <span class="section-tag mono">01 / Efficacy</span>
+        <h3 class="section-title">What the strict score supports</h3>
+        <p class="section-desc">Only attack cases with a matching safe request qualified for this score.</p>
+      </div>
+      <div class="grid-3" id="efficacy-cards"></div>
+      <div class="grid-2" id="pair-list" style="margin-top: 1.25rem;"></div>
+      <p class="evaluation-limit">This is evidence for these matched request pairs. It does not show that Custos blocks every possible attack.</p>
+
+      <div class="section-header reveal" style="margin-top: 3rem;">
+        <span class="section-tag mono">02 / Latency and load</span>
+        <h3 class="section-title">Safe-request performance by offered rate</h3>
+        <p class="section-desc">The study used same-Pod loopback. These latency values are not estimates of network-facing performance.</p>
+      </div>
+      <div class="dashboard-controls reveal">
+        <div class="control-group">
+          <label class="control-label" for="rate-select">Offered rate:</label>
+          <select id="rate-select" aria-label="Select offered request rate">
+            <option value="200">200 requests/s</option>
+            <option value="500">500 requests/s</option>
+            <option value="1000">1,000 requests/s</option>
+          </select>
+          <span class="chart-hint mono">Median of five trial reports · milliseconds</span>
         </div>
-        <div class="stat-card reveal">
-          <div class="stat-value mono">16 Levels</div>
-          <div class="stat-label">Maximum layers in a request</div>
-        </div>
-        <div class="stat-card reveal">
-          <div class="stat-value mono">None</div>
-          <div class="stat-label">Extra system permissions needed</div>
-        </div>
+      </div>
+      <div class="table-wrap reveal">
+        <table class="trials-table">
+          <thead><tr><th>Path</th><th>Successful requests/s</th><th>Success</th><th>P50</th><th>P90</th><th>P99</th></tr></thead>
+          <tbody id="latency-rows"></tbody>
+        </table>
+      </div>
+      <div class="latency-explain" id="latency-explain" aria-live="polite"></div>
+      <div class="section-header reveal" style="margin-top: 2rem;">
+        <h4 class="section-title" style="font-size: 1.2rem;">Mixed traffic · 6% attack requests</h4>
+        <p class="section-desc">Envoy alone compared with Envoy + Custos at the lowest attack share in the load study.</p>
+      </div>
+      <div class="table-wrap reveal">
+        <table class="trials-table"><thead><tr><th>Offered rate</th><th>Path</th><th>Successful requests/s</th><th>P50</th><th>P99</th></tr></thead><tbody id="mix-rows"></tbody></table>
+      </div>
+
+      <div class="section-header reveal" style="margin-top: 3rem;">
+        <span class="section-tag mono">03 / Attack coverage</span>
+        <h3 class="section-title">Diagnostic cases and strict proof are different</h3>
+        <p class="section-desc">The broader attack inventory helped characterize behavior. Only the matched pairs above count toward strict efficacy.</p>
+      </div>
+      <div class="grid-3" id="coverage-top"></div>
+      <div class="table-wrap reveal" style="margin-top: 1.25rem;">
+        <table class="traffic-light-table"><thead><tr><th>Attack group</th><th>Cases</th><th>Custos blocked</th><th>Triton also rejected</th><th>Safe controls</th></tr></thead><tbody id="coverage-rows"></tbody></table>
+      </div>
+      <div class="evaluation-limit" id="coverage-note"></div>
+
+      <div class="section-header reveal" style="margin-top: 3rem;">
+        <span class="section-tag mono">04 / Resource use</span>
+        <h3 class="section-title">The service stayed healthy, but the 1,000 RPS gate failed</h3>
+        <p class="section-desc">The stop gate considers successful requests alongside memory, OOM events, and service health.</p>
+      </div>
+      <div class="grid-3" id="resource-cards"></div>
+      <p class="evaluation-method-note" id="resource-note"></p>
+
+      <div class="section-header reveal" style="margin-top: 3rem;">
+        <span class="section-tag mono">05 / Limits</span>
+        <h3 class="section-title">What this study can and cannot say</h3>
+      </div>
+      <ul class="limit-list" id="limit-list"></ul>
+      <div class="download-row">
+        <a class="button" href="data/study-summary.md" download>Download study report</a>
+        <a class="button secondary" href="data/study-summary.json" download>Download full data</a>
       </div>
     </section>
 
@@ -556,226 +631,6 @@
       </div>
     </section>
 
-    <!-- Section 4: Benchmark Telemetry Dashboard -->
-    <section id="telemetry" class="section">
-      <div class="section-header reveal">
-        <span class="section-tag mono">04 / Test results</span>
-        <h2 class="section-title">How the three setups performed</h2>
-        <p class="section-desc">
-          These charts compare response times and completed requests. Choose a test group to update the charts and table.
-        </p>
-      </div>
-
-      <details class="evaluation-guide" open>
-        <summary>How we test Custos and how we know it works</summary>
-        <div class="evaluation-guide-content">
-          <p class="evaluation-guide-intro">We compare the same requests in three setups: with Custos, with the proxy only, and with no protection. We check that Custos lets normal requests through, blocks test attacks, and keeps the service working.</p>
-
-          <div class="evaluation-guide-grid">
-            <section>
-              <h3>1. Does it block unsafe requests?</h3>
-              <p>We send 39 test attacks. A good result blocks all 39. We also send 20 normal requests. A good result allows all 20. The goal is zero wrong blocks.</p>
-              <p>The safety table compares each result with the expected result. Green means it matched. Red means it did not.</p>
-            </section>
-            <section>
-              <h3>2. Does the service keep working?</h3>
-              <p>We send normal requests while attack requests arrive. We count normal replies that succeed. In the burst test, Custos served all 250 normal requests.</p>
-              <p>We also record failed requests and server errors. Fewer errors and more successful replies are better.</p>
-            </section>
-            <section>
-              <h3>3. How much time does Custos add?</h3>
-              <p>We measure the time from sending a request to getting its reply. The charts show the middle reply time and the slower replies.</p>
-              <p>We compare Custos with the proxy-only setup. This shows the extra time from the Custos check.</p>
-            </section>
-            <section>
-              <h3>4. How does the work change with data size?</h3>
-              <p>We test image requests from 1 to 16 images. The data grows from about 0.6 MB to 9.6 MB.</p>
-              <p>The green line shows Custos check time. The red line shows the time to read all data. A flat green line means the check time stayed about the same as the data grew.</p>
-            </section>
-          </div>
-
-          <div class="evaluation-method">
-            <h3>How to read the measures</h3>
-            <ul>
-              <li><strong>Response time:</strong> Time from request sent to reply received. Lower is faster.</li>
-              <li><strong>P50, P90, P95, P99, P99.9, P99.99:</strong> These show how long different shares of requests took. P50 is the middle. P99 means 99 of 100 replies arrived by that time. P99.99 means 9,999 of 10,000 arrived by that time.</li>
-              <li><strong>Requests per second:</strong> The client sets how many requests to send. The chart shows how many the setup completes. If it completes fewer, it cannot keep up.</li>
-              <li><strong>False blocks:</strong> Normal requests that Custos blocked by mistake. Zero is the goal.</li>
-              <li><strong>Attack blocks:</strong> Test attacks that Custos blocked. Blocking all test attacks is the goal.</li>
-              <li><strong>Peak memory:</strong> The most memory used by the server, proxy, and Custos during a test.</li>
-              <li><strong>Server result:</strong> Whether the server stayed healthy, slowed down, or failed during the test.</li>
-            </ul>
-          </div>
-
-          <div class="evaluation-method">
-            <h3>How the tests run</h3>
-            <ul>
-              <li><strong>Normal test:</strong> Sends valid requests only.</li>
-              <li><strong>Mixed test:</strong> Sends 94 normal requests and 6 test attacks for every 100 requests.</li>
-              <li><strong>Burst test:</strong> Runs 500 requests at the same time. 90% are test attacks. 10% are normal requests.</li>
-              <li><strong>Safety sweep:</strong> Sends each of the 59 test requests once through each setup. It checks each reply against the expected result.</li>
-            </ul>
-          </div>
-
-          <p class="evaluation-method-note">The performance tests use the same hardware and run five times. The results table shows the average. In the normal and mixed tests, the client sends requests on a set schedule, even when replies are slow. The response-time measure includes time spent waiting for a reply. This helps us see delays that a slow server could otherwise hide. The page shows saved results, not live measurements.</p>
-          <p class="evaluation-limit"><strong>How we reach the evaluation:</strong> Custos matched all 59 expected safety results. It allowed 20 normal requests and blocked 39 test attacks. During the burst test, all 250 normal requests succeeded. Their slowest 1 in 100 replies took 153 ms. The other setups took 511 to 518 ms. Custos check time stayed near 14 to 15 microseconds as image data grew from 0.6 to 9.6 MB. These results support Custos for these tests. They do not prove that every possible attack will be blocked. The tests set no single speed limit. Compare the added time with your needs.</p>
-        </div>
-      </details>
-
-      <!-- Signature Survivability & O(1) Scaling Spotlight Row -->
-      <div class="grid-2" style="margin-bottom: 1.75rem;">
-        <div class="chart-box reveal">
-          <div class="chart-title-row">
-            <h4>Response time during a large attack burst</h4>
-            <span class="badge badge-green mono">3.4× faster for slow replies</span>
-          </div>
-          <p class="chart-lead">
-            This chart compares how long normal requests take during a burst of attack requests. The bottom labels show how many of 100 requests have replied. The side labels show reply time. Each step up is 10 times longer. Lower points mean faster replies. For the slowest 1 in 100 requests, Custos replies in 153 ms. The other setups take about 511 to 518 ms.
-          </p>
-          <div class="chart-sub">
-            <span class="chart-legend-item"><span class="legend-dot is-control"></span>No protection (511 ms)</span>
-            <span class="chart-legend-item"><span class="legend-dot is-baseline"></span>Proxy only (518 ms)</span>
-            <span class="chart-legend-item"><span class="legend-dot is-custos"></span>With Custos (153 ms)</span>
-          </div>
-          <svg id="burst-cdf-svg" class="svg-chart" viewBox="0 0 540 250" preserveAspectRatio="none"></svg>
-        </div>
-
-        <div class="chart-box reveal">
-          <div class="chart-title-row">
-            <h4>Time to check requests as image size grows</h4>
-            <span class="badge badge-mauve mono">Checks 63 bytes in a 9.63 MB request</span>
-          </div>
-          <p class="chart-lead">
-            The labels below show image size. The labels on the left show check time. µs means microseconds. Each step up is 10 times longer. The green line stays almost flat as the image gets larger. The red line rises because it reads all the data.
-          </p>
-          <div class="chart-sub">
-            <span class="chart-legend-item"><span class="legend-dot is-custos"></span>Custos check time</span>
-            <span class="chart-legend-item"><span class="legend-dot is-control"></span>Time to read all data</span>
-            <span class="chart-legend-item"><span class="legend-dot is-baseline"></span>Time to move data through proxy</span>
-          </div>
-          <svg id="batch-scaling-svg" class="svg-chart" viewBox="0 0 540 250" preserveAspectRatio="none"></svg>
-        </div>
-      </div>
-
-      <div class="dashboard-controls reveal">
-         <div class="control-group">
-           <span class="control-label">Choose a test group:</span>
-           <button class="tab-btn active" data-regime="interleaved" type="button">Mixed traffic (94% normal, 6% attacks)</button>
-           <button class="tab-btn" data-regime="steady-benign" type="button">Normal requests only</button>
-           <button class="tab-btn" data-regime="saturating-burst" type="button">Attack burst (90% attacks, 10% normal)</button>
-           <button class="tab-btn" data-regime="all" type="button">All test groups</button>
-         </div>
-       </div>
-
-      <div class="grid-2" style="margin-bottom: 1.5rem;">
-        <div class="chart-box reveal">
-          <h4>Response time by request percentile</h4>
-          <p class="chart-lead">Each point shows reply time for one share of the requests. The bottom labels show the share. P50 is the middle request. P99 shows the slowest 1 in 100. The side labels show reply time. Each step up is 10 times longer. Lower points mean faster replies.</p>
-          <div class="chart-sub">
-            <span class="chart-legend-item"><span class="legend-dot is-control"></span>No protection</span>
-            <span class="chart-legend-item"><span class="legend-dot is-baseline"></span>Proxy only</span>
-            <span class="chart-legend-item"><span class="legend-dot is-custos"></span>With Custos</span>
-            <span class="chart-hint mono">Point to a dot for details</span>
-          </div>
-          <svg id="latency-svg" class="svg-chart" viewBox="0 0 540 250" preserveAspectRatio="none"></svg>
-        </div>
-
-        <div class="chart-box reveal">
-          <h4>Requests completed each second</h4>
-          <p class="chart-lead">Each bar shows how many requests a setup completed each second. Taller bars mean more requests were completed. Point to a bar for the exact number and test group.</p>
-          <div class="chart-sub">
-            <span class="chart-legend-item"><span class="legend-dot is-control"></span>No protection</span>
-            <span class="chart-legend-item"><span class="legend-dot is-baseline"></span>Proxy only</span>
-            <span class="chart-legend-item"><span class="legend-dot is-custos"></span>With Custos</span>
-            <span class="chart-hint mono">Point to a bar for details</span>
-          </div>
-          <svg id="throughput-svg" class="svg-chart" viewBox="0 0 540 250" preserveAspectRatio="none"></svg>
-        </div>
-      </div>
-      <div id="chart-tooltip" class="chart-tooltip" role="status" aria-live="polite" hidden></div>
-
-      <div class="table-wrap reveal">
-        <p class="graphic-note">This table shows exact results for the selected test group. P50 is the middle response time. P99 is the time for the slowest 1 in 100 requests. P99.99 is the time for the slowest 1 in 10,000. RPS means requests each second. ms means milliseconds.</p>
-        <table class="trials-table">
-          <thead>
-            <tr>
-              <th>Architecture</th>
-              <th>Regime</th>
-              <th>Benign Profile</th>
-              <th>Completed / sent per second</th>
-              <th>P50</th>
-              <th>P99</th>
-              <th>P99.99</th>
-              <th title="Percent of normal requests blocked by mistake">Normal requests blocked</th>
-              <th title="Percent of attack requests blocked">Attacks blocked</th>
-              <th title="Peak memory used while the test ran">Peak memory</th>
-              <th>Server result</th>
-            </tr>
-          </thead>
-          <tbody id="trials-tbody"></tbody>
-        </table>
-      </div>
-
-      <!-- 59-Payload Traffic-Light Oracle Sweep Matrix -->
-      <div class="section-header reveal" style="margin-top: 3rem;">
-        <span class="section-tag mono">05 / Request safety checks</span>
-        <h3 class="section-title" style="font-size: 1.45rem;">Results for 59 test requests</h3>
-        <p class="section-desc">
-          Each row shows one request group. Green means the setup gave the expected result. Red means it did not. Select a row to see the requests in that group.
-        </p>
-      </div>
-
-      <div class="grid-3" style="margin-bottom: 1.25rem;">
-        <div class="card reveal">
-          <h3>
-            <span>With Custos</span>
-            <span class="badge badge-green">59 / 59 correct</span>
-          </h3>
-          <p class="mono" style="margin-top: 0.4rem; color: var(--ctp-green);">
-            ✓ Allowed all 20 normal requests<br/>
-            ✓ Blocked all 39 attack requests<br/>
-            ✓ No server errors or missed attacks
-          </p>
-        </div>
-        <div class="card reveal">
-          <h3>
-            <span>Proxy only</span>
-            <span class="badge badge-blue">20 / 59 correct</span>
-          </h3>
-          <p class="mono" style="margin-top: 0.4rem; color: var(--ctp-subtext0);">
-            ✓ Allowed all 20 normal requests<br/>
-            ✕ Did not block any of the 39 attacks<br/>
-            ✕ 33 server errors and 6 missed checks
-          </p>
-        </div>
-        <div class="card reveal">
-          <h3>
-            <span>No protection</span>
-            <span class="badge badge-red">20 / 59 correct</span>
-          </h3>
-          <p class="mono" style="margin-top: 0.4rem; color: var(--ctp-subtext0);">
-            ✓ Allowed all 20 normal requests<br/>
-            ✕ Did not block any of the 39 attacks<br/>
-            ✕ 33 server errors and 6 missed checks
-          </p>
-        </div>
-      </div>
-
-      <div class="table-wrap reveal">
-        <table class="traffic-light-table">
-          <thead>
-            <tr>
-              <th>Test group</th>
-              <th>With Custos</th>
-              <th>Proxy only</th>
-              <th>No protection</th>
-              <th>What Custos checks</th>
-            </tr>
-          </thead>
-          <tbody id="oracle-tbody"></tbody>
-        </table>
-      </div>
-    </section>
   </main>
 
   <footer class="site-footer container">

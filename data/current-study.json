@@ -1,0 +1,283 @@
+{
+  "studyId": "custos-efficacy-20261130-r7",
+  "completedUtc": "2026-12-01T01:18:07Z",
+  "status": "Complete. Load escalation stopped at the pre-set 1,000 requests/s gate.",
+  "model": "ResNet-50",
+  "server": "NVIDIA Triton Inference Server 24.08",
+  "gpu": "NVIDIA RTX 4090, one Runpod Pod",
+  "latencyScope": "Same-Pod loopback. These values are not network-facing latency estimates.",
+  "paths": [
+    {
+      "id": "A",
+      "name": "Direct Triton",
+      "description": "Client to Triton. No Envoy or Custos."
+    },
+    {
+      "id": "B",
+      "name": "Envoy only",
+      "description": "Client to Envoy to Triton. No Custos."
+    },
+    {
+      "id": "C",
+      "name": "Envoy + Custos",
+      "description": "Client to Envoy to Custos to Triton."
+    }
+  ],
+  "strictEfficacy": {
+    "eligiblePairs": 2,
+    "trialsPerCell": 5,
+    "cells": [
+      {
+        "name": "No load",
+        "code": "l0",
+        "pairsPassed": 2
+      },
+      {
+        "name": "100 requests/s",
+        "code": "l1_rps100",
+        "pairsPassed": 2
+      },
+      {
+        "name": "150 requests/s",
+        "code": "l1_rps150",
+        "pairsPassed": 2
+      }
+    ],
+    "pairTrialChecksPassed": 30,
+    "falsePositives": 0,
+    "failOpen": 0,
+    "parserDisagreements": 0,
+    "missingObservations": 0,
+    "pairs": [
+      {
+        "attack": "Opaque nesting depth 17",
+        "safeTwin": "Same request at depth 16"
+      },
+      {
+        "attack": "Unknown field count over the limit",
+        "safeTwin": "Same request at the configured limit"
+      }
+    ],
+    "scopeNote": "Only these two matched pairs qualified for the strict efficacy score. This score does not cover all 39 attacks in the diagnostic corpus."
+  },
+  "safeLoad": [
+    {
+      "rate": 200,
+      "path": "A",
+      "successPct": 100,
+      "p50": 4.35,
+      "p90": 4.86,
+      "p99": 5.34,
+      "successfulRps": 200.0
+    },
+    {
+      "rate": 200,
+      "path": "B",
+      "successPct": 100,
+      "p50": 5.82,
+      "p90": 7.18,
+      "p99": 7.58,
+      "successfulRps": 200.0
+    },
+    {
+      "rate": 200,
+      "path": "C",
+      "successPct": 100,
+      "p50": 7.32,
+      "p90": 8.18,
+      "p99": 8.98,
+      "successfulRps": 200.0
+    },
+    {
+      "rate": 500,
+      "path": "A",
+      "successPct": 100,
+      "p50": 5.62,
+      "p90": 6.89,
+      "p99": 7.62,
+      "successfulRps": 499.6
+    },
+    {
+      "rate": 500,
+      "path": "B",
+      "successPct": 100,
+      "p50": 7.58,
+      "p90": 8.48,
+      "p99": 9.9,
+      "successfulRps": 499.7
+    },
+    {
+      "rate": 500,
+      "path": "C",
+      "successPct": 100,
+      "p50": 9.36,
+      "p90": 11.2,
+      "p99": 11.95,
+      "successfulRps": 499.7
+    },
+    {
+      "rate": 1000,
+      "path": "A",
+      "successPct": 100,
+      "p50": 5.66,
+      "p90": 7.03,
+      "p99": 8.6,
+      "successfulRps": 999.3
+    },
+    {
+      "rate": 1000,
+      "path": "B",
+      "successPct": 100,
+      "p50": 7.09,
+      "p90": 9.01,
+      "p99": 22.13,
+      "successfulRps": 999.4
+    },
+    {
+      "rate": 1000,
+      "path": "C",
+      "successPct": 62.98,
+      "minimumTrialSuccessPct": 56.33,
+      "p50": 337.38,
+      "p90": 363.07,
+      "p99": 387.97,
+      "successfulRps": 624.5,
+      "unavailable": 55527
+    }
+  ],
+  "safeGate": [
+    {
+      "rate": 200,
+      "result": "Passed",
+      "minimumSuccessPct": 100,
+      "peakCgroupMemoryPct": 3.13,
+      "oomClear": true,
+      "servicesHealthy": true
+    },
+    {
+      "rate": 500,
+      "result": "Passed",
+      "minimumSuccessPct": 100,
+      "peakCgroupMemoryPct": 3.46,
+      "oomClear": true,
+      "servicesHealthy": true
+    },
+    {
+      "rate": 1000,
+      "result": "Stopped escalation",
+      "minimumSuccessPct": 56.33,
+      "peakCgroupMemoryPct": 4.66,
+      "oomClear": true,
+      "servicesHealthy": true
+    }
+  ],
+  "attackMix": {
+    "ratesTested": [
+      200,
+      500
+    ],
+    "sharesPct": [
+      6,
+      25,
+      50,
+      100
+    ],
+    "trialsPerPathCondition": 5,
+    "note": "The 1,000 requests/s attack mixes and the 2,000 requests/s burst did not run. The 100% attack mix has no benign requests, so zero successful inference requests is expected."
+  },
+  "selectedMixedResults": [
+    {
+      "rate": 200,
+      "attackSharePct": 6,
+      "path": "B",
+      "p50": 5.31,
+      "p99": 7.5,
+      "successfulRps": 187.9
+    },
+    {
+      "rate": 200,
+      "attackSharePct": 6,
+      "path": "C",
+      "p50": 6.98,
+      "p99": 8.86,
+      "successfulRps": 188.0
+    },
+    {
+      "rate": 500,
+      "attackSharePct": 6,
+      "path": "B",
+      "p50": 7.17,
+      "p99": 9.99,
+      "successfulRps": 469.8
+    },
+    {
+      "rate": 500,
+      "attackSharePct": 6,
+      "path": "C",
+      "p50": 8.2,
+      "p99": 11.88,
+      "successfulRps": 469.7
+    }
+  ],
+  "attackInventory": {
+    "diagnosticCases": 39,
+    "strictEligiblePairs": 2,
+    "functionalAttackCases": 28,
+    "functionalCustosBlocks": 28,
+    "functionalSafeTwinsPassed": "23 / 24",
+    "functionalKnownGoodControlsPassed": "0 / 4",
+    "categories": [
+      {
+        "name": "Tensor shape",
+        "cases": 10,
+        "custosBlocks": 10,
+        "safeTwinsPassed": "10 / 10",
+        "tritonAlsoRejected": 10
+      },
+      {
+        "name": "Input data mismatch",
+        "cases": 9,
+        "custosBlocks": 9,
+        "safeTwinsPassed": "9 / 9",
+        "tritonAlsoRejected": 9
+      },
+      {
+        "name": "Malformed numbers",
+        "cases": 4,
+        "custosBlocks": 4,
+        "safeTwinsPassed": "4 / 4",
+        "tritonAlsoRejected": 3
+      },
+      {
+        "name": "Shared memory and admin requests",
+        "cases": 5,
+        "custosBlocks": 5,
+        "safeTwinsPassed": "0 / 1; four separate known-good controls did not pass at the log-proof gate",
+        "tritonAlsoRejected": 1
+      }
+    ],
+    "note": "Custos blocked all 28 functional attack cases before Triton. Triton also rejected 23 of those cases without Custos. Five cases were denied by Custos when Triton did not reject them in the baseline check: one malformed-number case and four admin requests. These functional observations are not the same as strict efficacy proof. The shared-memory and admin cases still need valid known-good controls.",
+    "tritonAlsoRejectedCount": 23,
+    "custosOnlyObservedCount": 5
+  },
+  "resources": {
+    "resourceSamples": 5056,
+    "peakCgroupMemoryPct": 6.18,
+    "peakCgroupMemoryBytes": 7721803776,
+    "meanGpuUtilizationPct": 37.74,
+    "peakGpuUtilizationPct": 100,
+    "peakGpuMemoryMib": 3451,
+    "note": "Study-wide samples. They do not prove how much work Custos saved for each attack."
+  },
+  "limitations": [
+    "One GPU Pod and same-host loopback were used. External network latency was not measured.",
+    "Strict efficacy applies to two matched attack and safe pairs only.",
+    "Attack mixes were tested at 200 and 500 requests/s. They were not tested at 1,000 requests/s after the safe-load gate failed.",
+    "Most diagnostic attacks were rejected by Triton without Custos. Their blocks do not prove that Custos alone improved backend safety.",
+    "Shared-memory/admin known-good control checks did not pass the log-proof gate."
+  ],
+  "sourceFiles": [
+    "study-summary.md",
+    "study-summary.json"
+  ]
+}

@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Paper — Custos: Zero-Copy L7 Admission Control for AI Inference Traffic</title>
-  <meta name="description" content="Custos research paper — Zero-Copy L7 Admission Control for AI Inference Traffic." />
+  <title>Study Summary — Project Custos</title>
+  <meta name="description" content="Research summary of the latest Custos ResNet-50 study on Runpod, including efficacy results and limits." />
   <meta name="color-scheme" content="dark light" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2311111b'/%3E%3Ctext x='16' y='23' font-family='monospace' font-size='20' font-weight='700' fill='%23cba6f7' text-anchor='middle'%3EC%3C/text%3E%3C/svg%3E" />
   <link rel="stylesheet" href="styles.css" />
@@ -70,18 +70,39 @@
   </header>
 
   <main class="container">
-    <section class="tbd-section">
-      <div class="tbd-card reveal">
-        <div class="eyebrow mono">
-          <span class="pulse-dot" aria-hidden="true"></span>
-          Final Paper
+    <section class="section">
+      <div class="section-header reveal">
+        <span class="section-tag mono">Research summary · Runpod study</span>
+        <h1 class="section-title">What the evaluation shows</h1>
+        <p class="section-desc">A concise account of the latest ResNet-50 study. The full report and trial data remain available for review.</p>
+      </div>
+      <div class="evaluation-guide reveal">
+        <div class="evaluation-guide-content">
+          <h2>Strict efficacy</h2>
+          <p>The study scored two matched attack and safe-request pairs across three cells and five trials per cell. All 30 attack checks passed; all safe matches passed. The scorer recorded no false positives, fail-open cases, parser disagreements, or missing observations.</p>
+          <p>This is evidence for two request patterns in this test setup. It does not establish efficacy for the remaining diagnostic cases or every possible attack.</p>
+
+          <h2>Latency and load</h2>
+          <p>At 200 and 500 safe requests/s, each path completed approximately its offered rate. Envoy + Custos had higher same-Pod loopback latency than Envoy alone. At the 1,000 requests/s gate, Envoy + Custos completed 624.5 successful requests/s on average, and the lowest trial success was 56.33%. Escalation stopped because the success gate failed.</p>
+          <p>The stop was not caused by an OOM event or service failure. The cgroup memory and service-health checks passed. Attack mixes above 500 requests/s were not run.</p>
+
+          <h2>Diagnostic attack cases</h2>
+          <p>The study included 39 diagnostic cases and a 28-case functional suite. Custos blocked all 28 functional cases, while Triton also rejected 23 without Custos. Five were denied by Custos where Triton did not reject the baseline request. These results are separate from the strict matched-pair score. Shared-memory and admin controls need further validation.</p>
+
+          <h2>Scope and limitations</h2>
+          <ul class="limit-list">
+            <li>One Runpod GPU Pod was used, with the load client and services on the same host.</li>
+            <li>Loopback latency does not represent client-to-server network latency.</li>
+            <li>The strict efficacy score covers two matched attack/safe pairs only.</li>
+            <li>The study does not show per-attack reductions in Triton CPU or GPU work.</li>
+            <li>Attack mixes were tested at up to 500 requests/s; the 1,000 requests/s safe-load gate failed before higher-rate mixes.</li>
+          </ul>
+          <div class="download-row">
+            <a href="data/study-summary.md" class="button" download>Download full study summary</a>
+            <a href="data/study-summary.json" class="button secondary" download>Download JSON data</a>
+            <a href="index.html#telemetry" class="text-link">Return to results →</a>
+          </div>
         </div>
-        <h1>Research Paper</h1>
-        <div class="tbd-status mono">TBD</div>
-        <p class="tbd-desc">
-          The full manuscript, formal proofs, and evaluation artifact links will be published on this page.
-        </p>
-        <a href="index.html" class="tbd-back-link mono">&larr; Back to Portal</a>
       </div>
     </section>
   </main>

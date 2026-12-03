@@ -3654,6 +3654,139 @@ function renderTopology(key) {
 }
 
 // 4. Benchmark Telemetry Dashboard
+function initLatestStudy() {
+  const panel = document.getElementById("latest-study");
+  if (!panel) return;
+
+  const byId = (id) => document.getElementById(id);
+  const format = (value, digits = 1) => Number(value).toFixed(digits);
+  const setText = (id, value) => { byId(id).textContent = value; };
+  const makeCard = (value, label, note = "") => {
+    const card = document.createElement("article");
+    card.className = "card reveal";
+    const heading = document.createElement("h3");
+    heading.textContent = value;
+    const description = document.createElement("p");
+    description.textContent = label;
+    card.append(heading, description);
+    if (note) {
+      const detail = document.createElement("p");
+      detail.className = "defense-note";
+      detail.textContent = note;
+      card.append(detail);
+    }
+    return card;
+  };
+  const makeRow = (values, className = "") => {
+    const row = document.createElement("tr");
+    if (className) row.className = className;
+    values.forEach((value) => {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      row.append(cell);
+    });
+    return row;
+  };
+
+  fetch("data/current-study.json")
+    .then((response) => {
+      if (!response.ok) throw new Error(`Study data request failed (${response.status})`);
+      return response.json();
+    })
+    .then((study) => {
+      const efficacy = study.strictEfficacy;
+      const expectedChecks = efficacy.eligiblePairs * efficacy.trialsPerCell * efficacy.cells.length;
+      const gate = study.safeGate.find((item) => item.rate === 1000);
+      const completed = new Date(study.completedUtc).toLocaleDateString(undefined, {
+        year: "long", month: "long", day: "numeric", timeZone: "UTC"
+      });
+
+      setText("latest-study-id", `STUDY · ${study.studyId}`);
+      setText("latest-study-title", `${study.model} · ${completed}`);
+      setText("latest-study-status", `${study.status} ${study.server}; ${study.gpu}.`);
+      setText("latest-study-scope", `${study.latencyScope} The strict efficacy score covers only the matched attack and safe-request pairs listed below.`);
+      setText("hero-checks", `${efficacy.pairTrialChecksPassed}/${expectedChecks}`);
+      setText("hero-pairs", String(efficacy.eligiblePairs));
+      setText("hero-gate-rps", format(study.safeLoad.find((item) => item.rate === 1000 && item.path === "C").successfulRps));
+      setText("hero-false-positives", String(efficacy.falsePositives));
+
+      byId("efficacy-cards").replaceChildren(
+        makeCard(`${efficacy.pairTrialChecksPassed} / ${expectedChecks}`, "matched attack checks passed", `${efficacy.eligiblePairs} eligible pairs · ${efficacy.trialsPerCell} trials in each of ${efficacy.cells.length} test cells`),
+        makeCard(String(efficacy.falsePositives), "false positives in scored checks", `${efficacy.missingObservations} missing observations · ${efficacy.failOpen} fail-open results`),
+        makeCard(String(efficacy.parserDisagreements), "parser disagreements", "Scanner and reference parser agreed on the scored pairs")
+      );
+
+      byId("pair-list").replaceChildren(...efficacy.pairs.map((pair, index) => {
+        const card = document.createElement("article");
+        card.className = "card reveal";
+        const heading = document.createElement("h3");
+        heading.textContent = `Matched pair 0${index + 1}`;
+        const attack = document.createElement("p");
+        attack.textContent = `Attack: ${pair.attack}`;
+        const safe = document.createElement("p");
+        safe.className = "defense-note";
+        safe.textContent = `Safe match: ${pair.safeTwin}`;
+        card.append(heading, attack, safe);
+        return card;
+      }));
+
+      const rateSelect = byId("rate-select");
+      const renderSafeLoad = () => {
+        const rate = Number(rateSelect.value);
+        const rows = study.safeLoad.filter((item) => item.rate === rate);
+        byId("latency-rows").replaceChildren(...rows.map((item) => makeRow([
+          study.paths.find((path) => path.id === item.path)?.name || item.path,
+          format(item.successfulRps), `${format(item.successPct)}%`,
+          `${format(item.p50, 2)} ms`, `${format(item.p90, 2)} ms`, `${format(item.p99, 2)} ms`
+        ], item.path === "C" ? "highlight-row" : "")));
+
+        const custos = rows.find((item) => item.path === "C");
+        const envoy = rows.find((item) => item.path === "B");
+        if (rate === 1000 && custos) {
+          setText("latency-explain", `At the 1,000 requests/s gate, Envoy + Custos completed ${format(custos.successfulRps)} successful requests/s. The lowest trial success was ${format(custos.minimumTrialSuccessPct)}%. The study stopped escalation because the successful-request gate failed; memory, OOM, and service-health checks passed.`);
+        } else if (custos && envoy) {
+          setText("latency-explain", `At ${rate} requests/s, Envoy + Custos measured ${format(custos.p50 - envoy.p50, 2)} ms higher at P50 and ${format(custos.p99 - envoy.p99, 2)} ms higher at P99 than Envoy alone. These are same-Pod loopback results.`);
+        }
+      };
+      rateSelect.addEventListener("change", renderSafeLoad);
+      renderSafeLoad();
+
+      byId("mix-rows").replaceChildren(...study.selectedMixedResults.map((item) => makeRow([
+        `${item.rate} requests/s · ${item.attackSharePct}% attacks`,
+        study.paths.find((path) => path.id === item.path)?.name || item.path,
+        format(item.successfulRps), `${format(item.p50, 2)} ms`, `${format(item.p99, 2)} ms`
+      ], item.path === "C" ? "highlight-row" : "")));
+
+      const inventory = study.attackInventory;
+      byId("coverage-top").replaceChildren(
+        makeCard(String(inventory.diagnosticCases), "diagnostic attack cases"),
+        makeCard(String(inventory.strictEligiblePairs), "matched pairs qualified for strict efficacy"),
+        makeCard(String(inventory.custosOnlyObservedCount), "functional cases Custos alone denied")
+      );
+      byId("coverage-rows").replaceChildren(...inventory.categories.map((category) => makeRow([
+        category.name, String(category.cases), `${category.custosBlocks} / ${category.cases}`,
+        `${category.tritonAlsoRejected} / ${category.cases}`, category.safeTwinsPassed
+      ])));
+      setText("coverage-note", inventory.note);
+
+      byId("resource-cards").replaceChildren(
+        makeCard(`${format(gate.minimumSuccessPct)}%`, "minimum success in a 1,000 requests/s trial"),
+        makeCard(`${format(gate.peakCgroupMemoryPct, 2)}%`, "peak cgroup memory at the gate", `${format(study.resources.peakCgroupMemoryPct, 2)}% study-wide peak`),
+        makeCard(`${format(study.resources.meanGpuUtilizationPct)}%`, "mean GPU utilization", `${study.resources.peakGpuMemoryMib.toLocaleString()} MiB peak GPU memory`)
+      );
+      setText("resource-note", "No OOM events occurred and services remained healthy. Escalation stopped on successful-request rate. Attack mixes were tested at 200 and 500 requests/s; 1,000 requests/s attack mixes were not run.");
+      byId("limit-list").replaceChildren(...study.limitations.map((item) => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        return li;
+      }));
+    })
+    .catch((error) => {
+      setText("latest-study-title", "Latest study results unavailable");
+      setText("latest-study-status", `${error.message}.`);
+    });
+}
+
 function initDashboard() {
   if (!document.getElementById("trials-tbody")) return;
   const regimeBtns = document.querySelectorAll("[data-regime]");
@@ -4519,6 +4652,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initTheme();
   initWireInspector();
   initTopologies();
+  initLatestStudy();
   initDashboard();
   initOracleSweep();
   initEli5();
