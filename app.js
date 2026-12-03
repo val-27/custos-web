@@ -3663,7 +3663,7 @@ function initLatestStudy() {
   const setText = (id, value) => { byId(id).textContent = value; };
   const makeCard = (value, label, note = "") => {
     const card = document.createElement("article");
-    card.className = "card reveal";
+    card.className = "card";
     const heading = document.createElement("h3");
     heading.textContent = value;
     const description = document.createElement("p");
@@ -3718,7 +3718,7 @@ function initLatestStudy() {
 
       byId("pair-list").replaceChildren(...efficacy.pairs.map((pair, index) => {
         const card = document.createElement("article");
-        card.className = "card reveal";
+        card.className = "card";
         const heading = document.createElement("h3");
         heading.textContent = `Matched pair 0${index + 1}`;
         const attack = document.createElement("p");
@@ -3731,6 +3731,56 @@ function initLatestStudy() {
       }));
 
       const rateSelect = byId("rate-select");
+      const drawStudyChart = (svgId, metric, ticks, logarithmic, maxValue) => {
+        const svg = byId(svgId);
+        const ns = "http://www.w3.org/2000/svg";
+        const width = 540;
+        const height = 250;
+        const left = 58;
+        const right = 24;
+        const top = 20;
+        const bottom = 36;
+        const rates = [200, 500, 1000];
+        const colors = { A: "var(--ctp-red)", B: "var(--ctp-blue)", C: "var(--ctp-green)" };
+        const yFor = (value) => {
+          const ratio = logarithmic
+            ? Math.log10(Math.max(value, 1)) / Math.log10(maxValue)
+            : value / maxValue;
+          return height - bottom - ratio * (height - top - bottom);
+        };
+        const xFor = (index) => left + (index / (rates.length - 1)) * (width - left - right);
+        const add = (tag, attrs, text) => {
+          const node = document.createElementNS(ns, tag);
+          Object.entries(attrs).forEach(([name, value]) => node.setAttribute(name, value));
+          if (text !== undefined) node.textContent = text;
+          svg.append(node);
+          return node;
+        };
+
+        svg.replaceChildren();
+        ticks.forEach((tick) => {
+          const y = yFor(tick);
+          add("line", { x1: left, y1: y, x2: width - right, y2: y, stroke: "var(--ctp-surface0)", "stroke-dasharray": "3,3" });
+          add("text", { x: left - 8, y: y + 4, fill: "var(--ctp-subtext0)", "font-size": "10", "text-anchor": "end" }, `${tick}${metric === "p99" ? " ms" : ""}`);
+        });
+        rates.forEach((rate, index) => {
+          const x = xFor(index);
+          add("line", { x1: x, y1: top, x2: x, y2: height - bottom, stroke: "var(--ctp-surface0)", "stroke-opacity": "0.45" });
+          add("text", { x, y: height - 12, fill: "var(--ctp-subtext0)", "font-size": "10", "text-anchor": "middle" }, String(rate));
+        });
+
+        ["A", "B", "C"].forEach((path) => {
+          const values = rates.map((rate) => study.safeLoad.find((item) => item.rate === rate && item.path === path)?.[metric] || 0);
+          const points = values.map((value, index) => `${xFor(index)},${yFor(value)}`).join(" ");
+          add("polyline", { points, fill: "none", stroke: colors[path], "stroke-width": "2.5" });
+          values.forEach((value, index) => add("circle", {
+            cx: xFor(index), cy: yFor(value), r: "4.5", fill: colors[path], stroke: "var(--ctp-mantle)", "stroke-width": "1.5"
+          }));
+        });
+      };
+      drawStudyChart("latest-latency-svg", "p99", [1, 10, 100, 500], true, 1000);
+      drawStudyChart("latest-throughput-svg", "successfulRps", [0, 250, 500, 750, 1000], false, 1000);
+
       const renderSafeLoad = () => {
         const rate = Number(rateSelect.value);
         const rows = study.safeLoad.filter((item) => item.rate === rate);

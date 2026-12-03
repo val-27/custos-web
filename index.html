@@ -141,6 +141,28 @@
           <span class="chart-hint mono">Median of five trial reports · milliseconds</span>
         </div>
       </div>
+      <div class="grid-2" style="margin-bottom: 1.5rem;">
+        <div class="chart-box reveal">
+          <h4>P99 response time by offered rate</h4>
+          <p class="chart-lead">Each line shows the 99th percentile response time for one request path. The logarithmic vertical scale makes the rise at the 1,000 requests/s gate visible.</p>
+          <div class="chart-sub">
+            <span class="chart-legend-item"><span class="legend-dot is-control"></span>Direct Triton</span>
+            <span class="chart-legend-item"><span class="legend-dot is-baseline"></span>Envoy only</span>
+            <span class="chart-legend-item"><span class="legend-dot is-custos"></span>Envoy + Custos</span>
+          </div>
+          <svg id="latest-latency-svg" class="svg-chart" viewBox="0 0 540 250" role="img" aria-label="P99 response time by offered request rate"></svg>
+        </div>
+        <div class="chart-box reveal">
+          <h4>Successful requests by offered rate</h4>
+          <p class="chart-lead">The offered rate is on the horizontal axis. The vertical axis shows successfully completed requests per second.</p>
+          <div class="chart-sub">
+            <span class="chart-legend-item"><span class="legend-dot is-control"></span>Direct Triton</span>
+            <span class="chart-legend-item"><span class="legend-dot is-baseline"></span>Envoy only</span>
+            <span class="chart-legend-item"><span class="legend-dot is-custos"></span>Envoy + Custos</span>
+          </div>
+          <svg id="latest-throughput-svg" class="svg-chart" viewBox="0 0 540 250" role="img" aria-label="Successful requests per second by offered request rate"></svg>
+        </div>
+      </div>
       <div class="table-wrap reveal">
         <table class="trials-table">
           <thead><tr><th>Path</th><th>Successful requests/s</th><th>Success</th><th>P50</th><th>P90</th><th>P99</th></tr></thead>
